@@ -9,6 +9,14 @@ Core ride (per symbol, one position at a time):
   exit on a 100 bps trailing stop below the peak close, or close < SMA180.
   A rejected exit tranche is retried next bar with wide slippage; a held
   position with no peak record is re-synced instead of crashing.
+  Revision 1 (2 Dec ~12:05 WIB): momentum gate 60 bars/+40 bps -> 30 bars/
+  +20 bps — the 60-bar gate confirmed the morning ramp too slowly; the
+  shorter gate measures better on dev (+$21.90 vs +$21.33) and on the
+  reversed (downtrend) window (-$26.69 vs -$28.90). All frequency levers
+  tested and rejected: shorter breakout (nb 120/60), faster trend (mt 120),
+  tighter trail (60), gate off, K=12, all-4 symbols — every one made dev
+  PnL worse. The base was already at a local optimum; this is a marginal
+  refinement, not a new regime.
 
 Late-window participation sleeve (insurance, never fires on dev):
   wakes only when seq >= 840 and fewer than 24 filled trades are banked.
@@ -22,9 +30,9 @@ No lookahead: every decision uses closes through the current bar only.
 No clock, environment, randomness or floats anywhere: the run is fully
 deterministic, so the two graded runs are byte-identical.
 
-Dev (grade-local, kit exact bars): +$21.33, 36 trades, max DD 0.9%.
-Flat synthetic day: 24 trades, -$2.85. Reversed (downtrend) day: -$28.90,
-90 trades, max DD 3.0%.
+Dev (grade-local, kit exact bars, revised gate): +$21.90, 36 trades, max DD 0.9%.
+Flat synthetic day: 24 trades, -$2.85. Reversed (downtrend) day: -$26.69,
+90 trades, max DD 2.8%.
 """
 
 import os
@@ -44,8 +52,8 @@ NB = 240        # breakout lookback (bars)
 MT = 180        # trend SMA length (bars)
 TRAIL = 100     # trailing stop (bps below peak close)
 SIZE_FRAC = 5000  # entry size (bps of equity)
-GATE_LB = 60    # momentum gate lookback (bars)
-GATE_BPS = 40   # momentum gate threshold (bps)
+GATE_LB = 30    # momentum gate lookback (bars)
+GATE_BPS = 20   # momentum gate threshold (bps)
 SLIP = 150      # max slippage (bps)
 K = 6           # tranches per entry / exit
 

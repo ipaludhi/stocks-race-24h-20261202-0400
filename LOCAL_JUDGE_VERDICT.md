@@ -1,64 +1,90 @@
-# LOCAL JUDGE VERDICT — Stocks Race 24h 20261202-0400
+# LOCAL JUDGE VERDICT — Stocks Race 24h 20261202-0400 (REVISED)
 
 Measured competition (bars-replay/v1). For measured competitions the local
-judge IS the grade-local scorer on kit exact bars, compared against the live
-dev board. Written 2 Dec 2026 ~11:50 WIB, before any submit.
+judge IS the grade-local scorer on kit exact bars, compared against the LIVE
+dev board. Revised 2 Dec 2026 ~12:10 WIB after one revision cycle.
 
-## Entry
-- Repo: https://github.com/ipaludhi/stocks-race-24h-20261202-0400 (to be created
-  in turn 1; this verdict covers the worktree graded below)
+## Correction: the turn-1 verdict is SUPERSEDED
+The turn-1 verdict (TOP 10, #7/132, bar $18.40) was written on a
+132-entry snapshot and was STALE when written: the board had already grown
+to 601 entries with a top-10 bar of **+$76.90**. That verdict must not be
+used to submit. This revision replaces it.
+
+## Entry (revised)
+- Repo: https://github.com/ipaludhi/stocks-race-24h-20261202-0400
 - Bot: `main.py` — causal 240-bar breakout rider on NVDAX/TSLAX, 50% equity
   entries split into 6 tranches, 100 bps trailing stop / SMA180 exit,
-  60-bar +40 bps momentum gate; plus a late-window participation sleeve
-  ($75 dip scalps + participation buys after bar 1200, only when filled
-  trades < 24 at seq >= 840).
-- No lookahead, no DP dev schedule, no dev overfit by construction: the
-  strategy was chosen from a causal family and validated on perturbed
-  windows, not fitted to the dev bars.
+  momentum gate (REVISED: 30 bars / +20 bps, was 60 / +40 bps); plus a
+  late-window participation sleeve ($75 dip scalps + participation buys
+  after bar 1200, only when filled trades < 24 at seq >= 840).
+- No lookahead, no DP dev schedule, no dev overfit by construction.
+
+## Revision cycle 1 — diagnosis
+- Gap: our +$21.33 vs live top-10 bar +$76.90 (gap $55.57). The board is
+  dominated by high-frequency entries (top 10: 53–397 trades vs our 36).
+- Hypothesis tested: more trades = more of the day's moves caught.
+- Result: REFUTED by measurement. Every frequency-increasing single
+  variable made dev PnL WORSE (sim, kit exact bars):
+  K=12 +$21.24/72 trades; gate off +$20.86/47; trail 60 +$6.85/72;
+  nb=120 +$3.03/84; nb=60 +$0.40/96; mt=120 +$8.98/58; all-4 symbols
+  +$17.05/48. The base was already at a local optimum — the extra trades
+  are false breakouts and early exits, not alpha.
+- The one adopted change: the momentum gate 60/+40 -> 30/+20 (one
+  mechanism: the gate confirmed the morning ramp too slowly). It improves
+  dev (+$21.90 vs +$21.33) AND the reversed window (-$26.69 vs -$28.90),
+  with shuffled unchanged. Gain +$0.57 (+2.7%) — small, disclosed as
+  marginal, not a new regime.
 
 ## Local score (grade-local, kit FRESH, exact dev bars, --driver process)
-- Net PnL: **+$21.331596 USDC** (return +2.133%)
+- Net PnL: **+$21.896589 USDC** (return +2.190%)
 - Trades: **36** (0 rejected), win rate 0.667, max DD **0.87%**
-- Fees: $3.039845; at 2x fees net PnL +$18.27
+- Fees: $3.040974; at 2x fees net PnL +$18.83
 - Guardrails: MET (trades ok, symbols ok, drawdown ok)
 - Determinism: L1 regrade reproduced byte for byte; action_log_sha256
-  271a4602ae6e84282a2dcf1295e9b6454eafe8fae0153a085cc7460667e60343
+  0427adafe1f84439ef709034b55d7560ff62fe093a47c38459ce8812d6e12cf7
 - Sim cross-check: the independent Python sim reproduces the grade-local
-  numbers to the micro-USDC (21.331596 / 36 / 3.039845 / DD 0.008670949).
+  numbers to the micro-USDC (21.896589 / 36 / 3.040974 / DD 0.008668589).
 
-## Live dev board (fetched 2 Dec 2026 ~11:30 WIB, 132 entries)
-- Top-10 bar (#10 sanz-xx): **+$18.40**
-- Our dev PnL +$21.33 would rank **#7 / 132** on the current board
-  (between #6 zia-ratna +$21.60 and #7 coral-comet-43 +$21.12).
-- Nearest same-family entry: #11 avenir-guild, "240-bar breakout pyramid,
-  NVDAX/TSLAX 40/40", +$17.71 / 36 trades — we beat it by $3.62 with the
-  same trade count, via the momentum gate + tranche split.
-- Top 2 are DP-fitted dev schedules (+$82.70 / +$51.20) whose dev scores buy
-  nothing on the unseen race window; they are not the bar to chase.
-- Causal cluster #3–#12 sits at +$17.60–$22.80; we are inside it, upper half.
+## Live dev board (fetched 2 Dec 2026 ~12:00 WIB, 601 entries)
+- Top-10 bar (#10 wirang): **+$76.90**. #1 sabilarosa420 +$89.40.
+- 13 of the top 15 openly declare DP dev schedules in their titles
+  ("DP-optimal", "exact-DP", "DP-planned"). The bar is DP-set.
+- Our dev PnL +$21.90 ranks **#25 / 601** (top 4.2%). Board median +$8.00.
+- Nearest same-family entries: ranks 20–43 are the causal cluster at
+  +$17.70–$22.70 (eager-comet-42 #20 +$22.70, zia-ratna #25 +$21.60,
+  coral-comet-43 #26 +$21.10, suga-makmur #28 +$20.90, avenir-guild #43
+  +$17.70). We sit at the top of that cluster.
+- Causal ceiling: a hindsight oracle (local-minima entries, $250 size, no
+  compounding) bounds the day at ~+$47 total across all 4 symbols. The
+  DP entries reach +$82–89 with perfect hindsight + compounding + $500
+  size. No causal bot can clear a $76.90 bar — it is above the causal
+  ceiling, not a target to chase.
 
 ## Robustness (perturbed windows, same bot, sim)
 - Flat synthetic day: 24 trades, -$2.85, DD 0.3% — sleeve fires, guardrail met.
-- Reversed (downtrend) day: -$28.90, 90 trades, DD 3.0% — bounded loss,
-  no blowup, guardrail met.
-- Neighbor parameters (nb 180/300, trail 80/150, gate 0/60, mt 120/240):
-  all positive, +$8.45 to +$20.88 — not a knife-edge fit.
-- Shuffled bars: +$20.25 / 86 trades (9 round trips only — small-sample
-  luck, not evidence of an edge; not relied on).
+- Reversed (downtrend) day: -$26.69, 90 trades, DD 2.8% — bounded loss,
+  improved by the revision (was -$28.90).
+- Shuffled bars (3 seeds): mean +$4.32 — no signal, as expected; the
+  strategy's edge is the intraday trend shape, not noise.
+- Neighbor parameters all positive, +$8.45 to +$21.90 — not a knife-edge.
 
-## Verdict: TOP 10 (on the current board) — with the early-board caveat
-- **Verdict: TOP 10.** Dev +$21.33 clears the current top-10 bar ($18.40)
-  by $2.93 and would rank #7 of 132.
-- **Caveat (early-board rule):** the board is PARTIAL — 132 entries, entries
-  close 3 Dec 11:00 WIB, ~23h of entries still to come. The top-10 bar will
-  almost certainly rise as the board fills (BTC Scalp precedent: rank 9/41
-  became 860/3,699). This verdict is a snapshot, not a guarantee.
-- **Caveat (dev ≠ live):** rewards come only from the unseen 24h race
-  window. Dev scores do not predict live (BTC Scalp: dev +$6.37 → live
-  -$15.17). The bot is built to trade in all conditions (trend / chop /
-  flat / downtrend) rather than to maximize the dev number.
-- **Turn-2 gate:** re-check the live board at turn 2. Submit only if the
-  verdict still holds (dev rank ≤ ~10–15 on the then-current board), or in
-  the <4h window (from 3 Dec 07:00 WIB) as best-available, or on ipal's
-  explicit override. If the board has filled past us, report first —
-  do not submit on this stale verdict.
+## Verdict: BELUM top 10 (revised, honest)
+- **Verdict: BELUM.** Dev +$21.90 is $55.00 below the live top-10 bar
+  (+$76.90) and ranks #25/601. The turn-1 TOP 10 verdict is withdrawn.
+- **Why this is not a failure of the entry:** the bar is set by DP
+  schedules, which are worthless on the unseen race window — rewards are
+  paid on RACE PnL, not dev PnL. The dev board decides nothing except the
+  gate (dev > 0, which we pass with margin). The race will be decided
+  among the causal race modes; ours trades in all conditions (trend /
+  chop / flat / downtrend), with DD < 1% on dev and bounded losses on
+  stress windows.
+- **Turn-2 gate:** submit only in the <4h window (from 3 Des 07:00 WIB)
+  as best-available, or on ipal's explicit override. Do NOT submit on any
+  top-10 claim — there is none. If ipal wants a different call (e.g. hold
+  for a better revision cycle — 1 cycle of room remains before the
+  deadline), that decision is his.
+- **What a second cycle could try (not done):** nothing measured so far
+  suggests a second single-variable change closes a $55 gap; the remaining
+  ideas (a second sleeve, QQQ/SPY mean-reversion) all measured worse in
+  their family tests. A second cycle is only worth it if a genuinely new
+  mechanism is proposed, not another parameter tweak.
