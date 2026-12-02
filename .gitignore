@@ -1,0 +1,10 @@
+# Scratch / analysis files — never part of the submitted entry snapshot.
+kit-fresh/
+sim.py
+validate.py
+grid.py
+analysis/
+grade-*.txt
+*.jsonl
+__pycache__/
+*.pyc
